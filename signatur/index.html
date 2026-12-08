@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-postsignatur - Christian Hermansen</title>
+<!-- Arbeidsside for Christian: skal ikke i søk, menyen eller sitemap.xml. vercel.json sender også X-Robots-Tag. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/enkel.css">
+<style>
+  /* Bare for denne siden. Resten kommer fra enkel.css, som personvern og 404 bruker. */
+  main { max-width: 56rem; }
+  .sig { margin-top: clamp(2.5rem, 6vh, 3.5rem); border-top: 1.5px solid var(--svart); padding-top: 1.4rem; }
+  .sig-hode { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3rem 1.5rem; }
+  .sig h2 { font: 800 1.15rem/1.2 var(--f); font-variation-settings: "wdth" 108; text-transform: uppercase; letter-spacing: 0.01em; }
+  .sig-hode p { color: var(--gra); font-size: 0.9375rem; }
+  /* Flaten etterligner et e-postvindu: hvitt, tynn ramme, og signaturen kan rulles sidelengs på smale skjermer */
+  .flate { margin-top: 1rem; border: 1px solid var(--linje); background: var(--hvit); padding: clamp(1rem, 3vw, 2rem); overflow-x: auto; position: relative; z-index: 61;
+    /* Grå rullefelt, så det ikke ser ut som en rød strek under signaturen */
+    scrollbar-width: thin; scrollbar-color: var(--linje) transparent; }
+  .handling { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.2rem; margin-top: 1rem; }
+  .handling .cta { margin-top: 0; border: 0; cursor: pointer; }
+  .status { font-size: 0.9375rem; font-weight: 600; min-height: 1.5em; }
+  .status.feil { color: var(--rod-tekst); }
+  .merk { margin-top: 0.9rem; max-width: 62ch; font-size: 0.875rem; color: var(--gra); padding-left: 0.9rem; border-left: 3px solid var(--rod); }
+  .prosa h2 { margin-top: 2rem; }
+  .hel { white-space: nowrap; }
+  @media (max-width: 520px) { .handling .cta { width: 100%; justify-content: center; } }
+</style>
+</head>
+<body>
+<div class="korn" aria-hidden="true"></div>
+
+<header class="topp">
+  <a class="navn" href="/" aria-label="Christian Hermansen, til forsiden">Christian Hermansen<i>.</i></a>
+  <nav aria-label="Hovedmeny"><a href="/#arbeid">Arbeid</a><a href="/#om">Om meg</a><a href="/#kontakt">Kontakt</a></nav>
+</header>
+
+<main>
+  <h1 class="lang">E-post<span>signatur</span></h1>
+  <p class="ingress">To signaturer med samme kontaktinfo. Trykk Kopier, og lim den inn der <span class="hel">e-postprogrammet</span> ber om signatur.</p>
+
+  <!-- Signaturene tegnes av skriptet nederst, fra js/kontakt.js. Det som vises her, er nøyaktig det som kopieres. -->
+  <div id="signaturer">
+    <noscript><p class="merk">Siden trenger JavaScript for å vise og kopiere signaturene.</p></noscript>
+  </div>
+
+  <div class="prosa">
+    <h2>Slik legger du den inn</h2>
+    <ul>
+      <li><strong>Gmail:</strong> tannhjulet, Se alle innstillingene, fanen Generelt, Signatur. Lag en ny, lim inn og lagre nederst på siden.</li>
+      <li><strong>Apple Mail:</strong> Mail, Innstillinger, Signaturer. Velg kontoen, trykk pluss og lim inn. Slå av at signaturen alltid skal bruke standardskriften, ellers blir fargene borte.</li>
+      <li><strong>Outlook:</strong> Innstillinger, Konto, Signaturer i nye Outlook og på nett. I klassisk Outlook på Windows: Fil, Alternativer, E-post, Signaturer.</li>
+    </ul>
+    <p>Portrettet hentes fra christianhermansen.no hver gang e-posten åpnes, så det må ligge på den publiserte siden.</p>
+  </div>
+</main>
+
+<footer class="bunn">
+  <span>© 2026 Christian Hermansen</span>
+  <nav aria-label="Bunn"><a href="/personvern.html">Personvern</a></nav>
+</footer>
+
+<template id="mal">
+  <section class="sig">
+    <div class="sig-hode"><h2></h2><p></p></div>
+    <div class="flate"></div>
+    <p class="merk" hidden></p>
+    <div class="handling">
+      <button class="cta" type="button">Kopier signatur <span aria-hidden="true">→</span></button>
+      <span class="status" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+</template>
+
+<script type="module">
+import { SIGNATURER } from "/js/signatur-mal.js";
+import { KONTAKT } from "/js/kontakt.js";
+
+// Kopierer som formatert HTML, med ren tekst ved siden av. Gir "html", "tekst" eller kaster en feil.
+async function kopier(html, tekst) {
+  if (window.ClipboardItem && navigator.clipboard?.write) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({
+        "text/html": new Blob([html], { type: "text/html" }),
+        "text/plain": new Blob([tekst], { type: "text/plain" }),
+      })]);
+      return "html";
+    } catch { /* prøver den eldre veien under */ }
+  }
+  // Eldre nettlesere: legg begge formatene på utklippstavlen i copy-hendelsen
+  const fang = (e) => { e.clipboardData.setData("text/html", html); e.clipboardData.setData("text/plain", tekst); e.preventDefault(); };
+  document.addEventListener("copy", fang);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch { ok = false; }
+  document.removeEventListener("copy", fang);
+  if (ok) return "html";
+  if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(tekst); return "tekst"; }
+  throw new Error("Utklippstavlen er ikke tilgjengelig");
+}
+
+const mal = document.getElementById("mal");
+const holder = document.getElementById("signaturer");
+
+for (const s of SIGNATURER) {
+  const html = s.html(), tekst = s.tekst();
+  const del = mal.content.firstElementChild.cloneNode(true);
+  del.querySelector("h2").textContent = s.tittel;
+  del.querySelector(".sig-hode p").textContent = s.om;
+  const flate = del.querySelector(".flate");
+  flate.innerHTML = html;
+  flate.setAttribute("aria-label", `Forhåndsvisning: ${s.tittel.toLowerCase()}`);
+
+  // Før lansering finnes ikke portrettet på christianhermansen.no. Da vises den lokale kopien her,
+  // men det som kopieres peker fortsatt på den offentlige adressen.
+  const bilde = flate.querySelector("img");
+  if (bilde) {
+    const merk = del.querySelector(".merk");
+    const lokal = new URL(KONTAKT.portrett).pathname;
+    const mangler = () => {
+      if (bilde.dataset.lokal) return;
+      bilde.dataset.lokal = "1";
+      bilde.src = lokal;
+      merk.textContent = "Portrettet ligger ikke på christianhermansen.no ennå, så her vises kopien fra denne versjonen av siden. Vent med å legge inn hovedsignaturen til siden er publisert, ellers får mottakerne et tomt bilde.";
+      merk.hidden = false;
+    };
+    bilde.addEventListener("error", mangler);
+    if (bilde.complete && bilde.naturalWidth === 0) mangler();
+  }
+
+  const knapp = del.querySelector("button"), status = del.querySelector(".status");
+  knapp.addEventListener("click", async () => {
+    status.classList.remove("feil");
+    try {
+      const hva = await kopier(html, tekst);
+      status.textContent = hva === "html" ? "Kopiert. Lim inn i innstillingene for signatur." : "Kopiert som ren tekst. Nettleseren tillot ikke formatert kopi.";
+    } catch {
+      status.classList.add("feil");
+      status.textContent = "Kunne ikke kopiere. Marker signaturen over og kopier med Cmd+C.";
+    }
+  });
+
+  holder.appendChild(del);
+}
+</script>
+</body>
+</html>

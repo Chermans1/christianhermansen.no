@@ -25,5 +25,25 @@
       "destination": "https://app.adhdoyane.no",
       "permanent": true
     }
+  ],
+  "headers": [
+    {
+      "source": "/signatur",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/signatur/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
   ]
 }
