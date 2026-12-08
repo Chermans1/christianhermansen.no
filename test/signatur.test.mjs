@@ -1,4 +1,4 @@
-// Sjekker at e-postsignaturene følger reglene for e-post. Kjør med: node --test test/
+// Sjekker at e-postsignaturene følger reglene for e-post. Kjør med: node --test 'test/*.test.mjs'
 // Bruker bare Node sin innebygde testløper, ingen avhengigheter.
 import { test } from "node:test";
 import assert from "node:assert/strict";

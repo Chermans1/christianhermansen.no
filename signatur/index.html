@@ -109,15 +109,17 @@ const holder = document.getElementById("signaturer");
 
 for (const s of SIGNATURER) {
   const html = s.html(), tekst = s.tekst();
-  const del = mal.content.firstElementChild.cloneNode(true);
+  // importNode og appendChild før signaturen settes inn: i malen er bildet uten nettleser og laster ikke,
+  // og da ville sjekken under tro at portrettet mangler
+  const del = holder.appendChild(document.importNode(mal.content.firstElementChild, true));
   del.querySelector("h2").textContent = s.tittel;
   del.querySelector(".sig-hode p").textContent = s.om;
   const flate = del.querySelector(".flate");
   flate.innerHTML = html;
   flate.setAttribute("aria-label", `Forhåndsvisning: ${s.tittel.toLowerCase()}`);
 
-  // Før lansering finnes ikke portrettet på christianhermansen.no. Da vises den lokale kopien her,
-  // men det som kopieres peker fortsatt på den offentlige adressen.
+  // Hvis portrettet ikke kan hentes fra christianhermansen.no (lokalt, eller før en endring er publisert),
+  // vises den lokale kopien her. Det som kopieres, peker fortsatt på den offentlige adressen.
   const bilde = flate.querySelector("img");
   if (bilde) {
     const merk = del.querySelector(".merk");
@@ -126,7 +128,7 @@ for (const s of SIGNATURER) {
       if (bilde.dataset.lokal) return;
       bilde.dataset.lokal = "1";
       bilde.src = lokal;
-      merk.textContent = "Portrettet ligger ikke på christianhermansen.no ennå, så her vises kopien fra denne versjonen av siden. Vent med å legge inn hovedsignaturen til siden er publisert, ellers får mottakerne et tomt bilde.";
+      merk.textContent = "Portrettet kunne ikke hentes fra christianhermansen.no, så her vises kopien fra denne versjonen av siden. Vent med å legge inn hovedsignaturen til bildet ligger ute, ellers får mottakerne et tomt bilde.";
       merk.hidden = false;
     };
     bilde.addEventListener("error", mangler);
@@ -144,8 +146,6 @@ for (const s of SIGNATURER) {
       status.textContent = "Kunne ikke kopiere. Marker signaturen over og kopier med Cmd+C.";
     }
   });
-
-  holder.appendChild(del);
 }
 </script>
 </body>
