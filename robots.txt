@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /retninger/
 
 Sitemap: https://christianhermansen.no/sitemap.xml
