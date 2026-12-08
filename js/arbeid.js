@@ -57,26 +57,6 @@ export const PROSJEKTER = [
     omfang: ["Datainnsamling og verifisering", "Kart i Leaflet", "Filter og søk", "Skript i Node.js"],
     lenke: "https://bransjekart.christianhermansen.no", lenketekst: "bransjekart.christianhermansen.no",
   },
-  {
-    id: "nordlys-journal", navn: "Nordlys", type: "Nettside", status: "Demo av en reiseside", aar: "2026",
-    ingress: "En reisedagbok for norske reisemål.",
-    tekst: [
-      "En responsiv reisedagbok bygget med Vite og vanlig JavaScript. Du filtrerer reisemål etter kyst, fjell og by, lagrer favoritter og planlegger turer med dato og nedtelling.",
-      "Bildene er laget med KI.",
-    ],
-    omfang: ["Vite og JavaScript", "Filter og favoritter", "Turplanlegger med nedtelling"],
-    lenke: "https://chermans1.github.io/nordlys-journal/", lenketekst: "Se demoen",
-  },
-  {
-    id: "retro-vault", navn: "Retro Vault", type: "Digitalt verktøy", status: "Demo av et samlingsarkiv", aar: "2026",
-    ingress: "Et mediearkiv med 11 908 oppføringer.",
-    tekst: [
-      "Et arkiv for musikk, film og spill med filter, søk, sortering, favoritter og statistikk, lagret i nettleseren.",
-      "Den fulle samlingen har 11 908 oppføringer. Den offentlige versjonen viser et utvalg på 300.",
-    ],
-    omfang: ["JavaScript", "Lagring i nettleseren", "Filter, søk og statistikk"],
-    lenke: "https://chermans1.github.io/retro-vault/", lenketekst: "Se demoen",
-  },
 ];
 
 export const film = (id) => `/media/arbeid/${id}.mp4`;
@@ -92,6 +72,4 @@ export const GALLERI = {
   fanatastisk: [{ t: "film" }, { t: "apper", bg: "#090707", src: [R4 + "fanatastisk-app-hjem.webp", R4 + "fanatastisk-app-program.webp", R4 + "fanatastisk-app-artist.webp"], tekst: "Appen i versjon 2.0: forsiden, programmet og en artistside" }, { t: "telefon", src: R4 + "fanatastisk-mobil.webp", tekst: "Nettsiden på telefon, med 2026-programmet" }, { t: "bilde", src: R4 + "fanatastisk-topp.webp", tekst: "Første skjerm i det nye designet. Filmen spiller inne i logoen." }],
   "signal-noise": [{ t: "film" }, { t: "apper", bg: "#fff1e6", src: [R4 + "signal-noise-app-home.webp", R4 + "signal-noise-app-tasks.webp", R4 + "signal-noise-app-focus.webp"], tekst: "Forsiden, oppgavene og fokustimeren. Oppgavene er eksemplene appen starter med." }],
   bransjekart: [{ t: "film" }, { t: "telefon", src: R4 + "bransjekart-mobil.webp", tekst: "Listen og kartet på telefon" }, { t: "bilde", src: R4 + "bransjekart-topp.webp", tekst: "Kartet med filter og listen over alle 277 selskapene" }],
-  "nordlys-journal": [{ t: "film" }, { t: "telefon", src: "/media/arbeid/nordlys-journal-mobil.webp", tekst: "Hele siden på telefon" }, { t: "bilde", src: R4 + "nordlys-journal-topp.webp", tekst: "Første skjerm" }],
-  "retro-vault": [{ t: "film" }, { t: "telefon", src: "/media/arbeid/retro-vault-mobil.webp", tekst: "Arkivet på telefon" }, { t: "bilde", src: R4 + "retro-vault-topp.webp", tekst: "Arkivet med filter og detaljvisning" }],
 };

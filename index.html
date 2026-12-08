@@ -62,7 +62,9 @@ a { color: inherit; text-underline-offset: 0.2em; }
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E"); }
 
 /* Toppen: navnet i tekst i stedet for logo */
-.topp { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.3rem var(--kant); pointer-events: none; }
+.topp { position: fixed; z-index: 50; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.3rem var(--kant); pointer-events: none; transition: background-color 0.3s; }
+/* Når et prosjekt er åpent, ruller bildene under toppen. Den får da hvit bunn, så navnet og menyen ikke legger seg oppå skjermbildene. */
+body.aapen .topp { background-color: rgba(255, 255, 255, 0.96); box-shadow: 0 1px 0 var(--linje); }
 .topp > * { pointer-events: auto; }
 .topp .navn { font: 800 1.05rem/1 var(--f); font-variation-settings: "wdth" 112; letter-spacing: -0.01em; text-transform: uppercase; background: none; border: 0; color: var(--svart); cursor: pointer; padding: 0.3rem 0; }
 .topp .navn i { font-style: normal; color: var(--rod); }
@@ -85,7 +87,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
   transform: translateY(calc(var(--omY, 0svh) * var(--om, 0))) scale(calc(1 - var(--omS, 0) * var(--om, 0))) rotateY(calc(var(--mx, 0) * 10deg)); }
 /* Utklipt helfigur i den røde stolen (gjennomsiktig rundt), så ordene bak ringen synes mellom stolbeina og rundt armene */
 .portrett { position: absolute; bottom: 0; left: 0; height: min(86vh, 130vw); aspect-ratio: 1280 / 1648; transform: translateX(-50%) translateZ(0); }
-.portrett img { width: 100%; height: 100%; display: block; position: relative; }
+.portrett img { width: 100%; height: 100%; display: block; position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 /* Gulvskyggen er hentet ut av samme foto, så den ligger der stolen og skoen sto. Tallene kommer fra utklippet. */
 .portrett img.skygge { position: absolute; left: 10.76%; top: 79.21%; width: 83.137%; height: auto; pointer-events: none; }
 .ring { position: absolute; left: 0; top: var(--ry, 52%); transform-style: preserve-3d; transform: rotateX(var(--tilt, -13deg)) rotateZ(-7deg); }
@@ -247,7 +249,9 @@ body.aapen .kortring { transform: translateZ(-420px); opacity: 0.2; filter: blur
 .rkort:hover .pil { transform: translate(3px, 3px); }
 .scene[data-visning="rutenett"] .rutenett { opacity: 1; visibility: visible; transition: opacity 0.5s 0.1s, filter 0.6s; }
 .scene[data-visning="rutenett"] .rkort { opacity: 1; transform: none; transition: opacity 0.6s calc(0.18s + var(--i) * 0.07s), transform 0.9s cubic-bezier(0.2, 0.75, 0.15, 1) calc(0.18s + var(--i) * 0.07s); }
-.scene[data-visning="rutenett"] .kortring { transform: translateZ(-520px); opacity: 0; filter: blur(8px); pointer-events: none; }
+/* visibility i tillegg til opacity: Safari på iPhone tegnet kortene i ringen oppå rutenettet, fordi opacity på en 3D-gruppe (preserve-3d) ikke slår gjennom til kortene */
+.scene[data-visning="rutenett"] .kortring { transform: translateZ(-520px); opacity: 0; filter: blur(8px); pointer-events: none; visibility: hidden;
+  transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1), opacity 0.6s, filter 0.6s, visibility 0s 0.6s; }
 .scene[data-visning="rutenett"] :is(.under, .teller, .rullhint) { opacity: 0; pointer-events: none; }
 .scene[data-visning="rutenett"] .tilstart { background: var(--hvit); z-index: 2; }
 .over { z-index: 2; }
@@ -306,7 +310,11 @@ body.aapen .panel > * { opacity: 1; transform: none; transition: opacity 0.6s 0.
 .fly video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
 @media (max-width: 860px) {
-  .topp nav a:not(:last-child) { display: none; }
+  /* Arbeid er rett under heroen på telefon. Om meg og Kontakt er egne ark, så begge står i menyen. */
+  .topp nav .tilarbeid { display: none; }
+  .topp nav { gap: 0.875rem; font-size: 0.875rem; white-space: nowrap; }
+  /* Smalere navn så navn, Om meg og Kontakt står på én linje ned til 360 px */
+  .topp .navn { font-size: clamp(0.8125rem, 4vw, 0.9375rem); font-variation-settings: "wdth" 100; white-space: nowrap; }
   /* 12vw gjør at HERMANSEN får plass mellom kantene på en 390 bred telefon */
   .tittel { font-size: clamp(2.4rem, 12vw, 5rem); top: 7.4rem; }
   .stempel { top: 4.6rem; } .stempel .striper.rod { display: none; } .stempel .boks { white-space: nowrap; }
@@ -329,7 +337,8 @@ body.aapen .panel > * { opacity: 1; transform: none; transition: opacity 0.6s 0.
   .ring span { --fs: 7vw; }
   .ingress { left: 0; right: 0; bottom: 0; max-width: none; gap: 0.85rem; font-size: 0.9rem; line-height: 1.45;
     padding: 3.2rem var(--kant) calc(1.1rem + env(safe-area-inset-bottom));
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94) 3rem); }
+    /* Helt hvitt der teksten starter, så de røde ordene i ringen ikke skinner gjennom bak den røde teksten */
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 3rem); }
   /* Rullehintet blir bare en pil til høyre for knappen; teksten «Se arbeidet» får ikke plass ved siden av den */
   .hint { left: auto; right: var(--kant); bottom: calc(1.1rem + env(safe-area-inset-bottom)); transform: none; height: 2.7rem; align-content: center; font-size: 0; }
   .hint::after { content: "↓"; width: auto; height: auto; background: none; font-size: 1.4rem; line-height: 1; animation: pil 1.8s ease-in-out infinite; }
@@ -461,6 +470,8 @@ if (mus) addEventListener("pointermove", (e) => { mx = e.clientX / innerWidth - 
 
 // ---------- Del 1: ringen av ord rundt portrettet ----------
 const ordring = document.querySelector(".ring"), portrett = document.querySelector(".portrett");
+// På berøringsskjerm trykker man, man klikker ikke
+if (!mus) document.querySelector(".hint2").textContent = "Trykk for å gå inn";
 const FRASE = "Nettsider · Apper · Digitale verktøy · ";
 let bokstaver = [], vinkel = 0;
 function byggRing() {
@@ -623,9 +634,9 @@ function tegn(naa) {
   rot.style.setProperty("--mx", vmx.toFixed(4)); rot.style.setProperty("--my", vmy.toFixed(4));
   scene.style.setProperty("--vis2", p > 0.02 ? "visible" : "hidden");
   scene.style.pointerEvents = p > 0.9 ? "" : "none";
-  // ringen av ord: dreier rolig, musen bestemmer fart, retning og helning
+  // ringen av ord: dreier rolig, musen bestemmer fart, retning og helning. Med redusert bevegelse står den stille.
   if (p < 0.999 || !rolig) {
-    vinkel += dt * (0.22 + vmx * 1.4);
+    if (!rolig) vinkel += dt * (0.22 + vmx * 1.4);
     ordring.style.transform = `rotateX(${(-13 + vmy * 14).toFixed(2)}deg) rotateZ(-7deg) rotateY(${(vinkel * 57.2958).toFixed(2)}deg)`;
     for (const b of bokstaver) { const foran = Math.cos(b.a + vinkel) > 0; if (b.foran !== foran) { b.foran = foran; b.el.classList.toggle("bak", !foran); } }
   }
@@ -862,7 +873,10 @@ function maalAlt() { byggRing(); maalKort(); maalTittel(); if (aapen >= 0) passT
 addEventListener("resize", maalAlt);
 document.fonts?.ready.then(maalTittel);
 maalAlt();
-const iAdressen = new URLSearchParams(location.search).get("p");
+// Et prosjekt som er tatt ut av listen, gir porteføljen i stedet for et tilfeldig prosjekt
+const fraAdressen = new URLSearchParams(location.search).get("p");
+const iAdressen = PROSJEKTER.some((q) => q.id === fraAdressen) ? fraAdressen : null;
+if (!iAdressen && location.search.includes("p=")) history.replaceState(null, "", location.pathname + "#arbeid");
 const hash = location.hash.slice(1);
 const start = Math.max(0, PROSJEKTER.findIndex((q) => q.id === (iAdressen || hash)));
 maalPos = vist = start;
